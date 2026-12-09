@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: turfstats-ai
+    runtime: python
+    plan: free
+    buildCommand: python -m py_compile server.py
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: RACING_SOURCE_URL
+        value: https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/{date}
