@@ -13,13 +13,17 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if self.path == '/health':
             return self.send_json(200,{'status':'ok'})
-        if self.path == '/api/programme':
+        match=re.fullmatch(r'/api/participants/(\d{1,2})/(\d{1,2})',self.path)
+        if self.path == '/api/programme' or match:
             day=datetime.now(ZoneInfo('Europe/Paris')).strftime('%d%m%Y')
             template=os.environ.get('RACING_SOURCE_URL','')
             if not template:
                 return self.send_json(503,{'error':'Source hippique non configurée'})
             try:
-                req=urllib.request.Request(template.replace('{date}',day),headers={'Accept':'application/json','User-Agent':'TurfstatsAI/1.0'})
+                url=template.replace('{date}',day)
+                if match:
+                    url+=f'/R{match[1]}/C{match[2]}/participants'
+                req=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'TurfstatsAI/1.0'})
                 with urllib.request.urlopen(req,timeout=12) as response:
                     data=json.loads(response.read(4000000))
                 return self.send_json(200,{'date':day,'data':data})
